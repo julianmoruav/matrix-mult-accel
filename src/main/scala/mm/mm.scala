@@ -36,6 +36,9 @@ class MatrixMultiplication (n: Int, m: Int, p: Int, w: Int) extends Module {
  * Main program to generate the Verilog code.
 */
 object MatrixMultiplication extends App {
-  println("Generating the MatrixMultiplication Verilog")
-  chisel3.Driver.execute(Array("--target-dir", "generated"), () => new MatrixMultiplication(2, 2, 2, 8))
+    println("Generating the MatrixMultiplication Verilog")
+    (new chisel3.stage.ChiselStage).emitVerilog(
+        gen = new MatrixMultiplication(2, 2, 2, 8),
+        args = Array("--target-dir", "generated")
+        )
 }
