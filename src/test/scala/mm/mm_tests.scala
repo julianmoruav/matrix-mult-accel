@@ -8,8 +8,8 @@ import mm._
 
 class MMTester (dut: MatrixMultiplication, n: Int, m: Int, p: Int)extends PeekPokeTester (dut) {
     val randgen = Random
-    for (col <- 0 until n) {
-        for (row <- 0 until m) {
+    for (col <- 0 until m) {
+        for (row <- 0 until n) {
             poke(dut.io.mat1(row)(col), randgen.nextInt(10))
         }
     }
@@ -19,7 +19,6 @@ class MMTester (dut: MatrixMultiplication, n: Int, m: Int, p: Int)extends PeekPo
         }
     }
     step(5)
-
 }
 
 /**
