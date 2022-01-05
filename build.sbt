@@ -1,6 +1,6 @@
 // See README.md for license details.
 
-ThisBuild / scalaVersion     := "2.12.13"
+ThisBuild / scalaVersion     := "2.13.7"
 ThisBuild / version          := "0.1.0"
 ThisBuild / organization     := "com.github.julianmoruav"
 
@@ -11,14 +11,13 @@ lazy val root = (project in file("."))
     name := "matrix-multiplication",
     libraryDependencies ++= Seq(
       "edu.berkeley.cs" %% "chisel3" % chiselVersion,
-      "edu.berkeley.cs" %% "chisel-iotesters" % "1.4.+",
-      "org.scalatest" %% "scalatest" % "3.0.5" % Test
+      "edu.berkeley.cs" %% "chiseltest" % "0.5.0-RC2" % "test"
     ),
     scalacOptions ++= Seq(
-      "-Xsource:2.11",
       "-language:reflectiveCalls",
       "-deprecation",
-      "-feature"
+      "-feature",
+      "-Xcheckinit"
     ),
     addCompilerPlugin("edu.berkeley.cs" % "chisel3-plugin" % chiselVersion cross CrossVersion.full),
   )
