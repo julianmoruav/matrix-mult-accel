@@ -7,13 +7,14 @@ import chisel3.util._
     Matrix1 one has dimension nxm.
     Matrix2 has dimensions mxp.
     Wires have width w.
+    Output matrix has width: 2*w + log2Floor(m)
 */
 class MatrixMultiplication (n: Int, m: Int, p: Int, w: Int) extends Module {
     // Interface:
     val io = IO(new Bundle {
         val mat1 = Input(Vec(n, Vec(m, UInt(w.W))))
         val mat2 = Input(Vec(m, Vec(p, UInt(w.W))))
-        val out = Output(Vec(n, Vec(p, UInt(w.W))))
+        val out = Output(Vec(n, Vec(p, UInt((2*w + log2Floor(m)).W))))
     })
 
     // Transpose mat2 to simplify access to column vectors in the first dimension of the matrix:
@@ -34,7 +35,7 @@ class MatrixMultiplication (n: Int, m: Int, p: Int, w: Int) extends Module {
     // Lightweight component to compute the dot product between two vectors:
     def dotproduct(vec1: Vec[UInt], vec2: Vec[UInt]) = {
         require(vec1.size == vec2.size)
-        val res = vec1.zip(vec2).map { case (a, b) => a * b }.reduce(_ + _)
+        val res = vec1.zip(vec2).map { case (a, b) => a * b }.reduce(_ +& _) // +& operand expands width if needed.
         res // return
     }
 }
