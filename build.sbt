@@ -9,7 +9,9 @@ lazy val root = (project in file("."))
     libraryDependencies ++= Seq(
       "edu.berkeley.cs" %% "chisel3" % "3.2.+",
       "edu.berkeley.cs" %% "chisel-iotesters" % "1.4.+",
-      "org.scalatest" %% "scalatest" % "3.0.5" % Test
+      "org.scalatest" %% "scalatest" % "3.0.5" % Test,
+      "org.scalanlp" %% "breeze" % "2.0.1-RC1",
+      "org.scalanlp" %% "breeze-viz" % "2.0.1-RC1"
     ),
     scalacOptions ++= Seq(
       "-Xsource:2.11",
