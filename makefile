@@ -13,10 +13,10 @@ WAVES_FILE=$(WAVES_DIR)/matrix_mul.gtkw
 all: view
 
 $(VERILOG_FILE): $(MM_SRC)
-	sbt "runMain mm.MatrixMultiplication"
+	sbt "runMain matrixmultiplications.MatrixMultiplication"
 
 $(VCD_FILE): $(MM_SRC) $(MM_TEST)
-	sbt "testOnly mmTest.MMTests"
+	sbt "testOnly matrixmultiplications.MatrixMultiplicationTests"
 
 # Useful rules for development
 verilog: $(VERILOG_FILE)

@@ -1,4 +1,4 @@
-package mm
+package matrixmultiplications
 
 import chisel3._
 import chisel3.util._
