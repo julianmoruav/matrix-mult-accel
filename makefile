@@ -1,8 +1,16 @@
 .PHONY: clean
 
+# Default Parameters
+N=2
+M=2
+P=2
+W=8
+
+# Files:
 MM_SRC=src/main/scala/mm/mm.scala
 MM_TEST=src/test/scala/mm/mm_tests.scala
 
+# Useful names:
 OUTDIR=generated
 VCD_FILE=$(OUTDIR)/mmTest.MMTests*/MatrixMultiplication.vcd
 VERILOG_FILE=$(OUTDIR)/MatrixMultiplication.v
@@ -11,7 +19,7 @@ all: tests
 
 # Rule for generating the verilog file
 $(VERILOG_FILE): $(MM_SRC)
-	sbt "runMain matrixmultiplications.MatrixMultiplication"
+	sbt "runMain matrixmultiplications.MatrixMultiplication $N $M $P $W"
 
 verilog: $(VERILOG_FILE)
 

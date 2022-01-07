@@ -44,6 +44,18 @@ class MatrixMultiplication (n: Int, m: Int, p: Int, w: Int) extends Module {
  * Main program to generate the Verilog code.
 */
 object MatrixMultiplication extends App {
-  println("Generating the MatrixMultiplication Verilog")
-  chisel3.Driver.execute(Array("--target-dir", "generated"), () => new MatrixMultiplication(2, 2, 2, 8))
+    // Get the args:
+    val n = args(0).toInt
+    val m = args(1).toInt
+    val p = args(2).toInt
+    val w = args(3).toInt
+
+    // Generate verilog:
+    val log = s"""Generating the MatrixMultiplication Verilog with the following parameters:
+                | * n=$n
+                | * m=$m
+                | * p=$p
+                | * w=$w""".stripMargin
+    println(log)
+    chisel3.Driver.execute(Array("--target-dir", "generated"), () => new MatrixMultiplication(n, m, p, w))
 }
