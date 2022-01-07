@@ -1,8 +1,8 @@
 .PHONY: clean
 
 # Default Parameters
-N=2
 M=2
+N=2
 P=2
 W=8
 
@@ -19,7 +19,7 @@ all: tests
 
 # Rule for generating the verilog file
 $(VERILOG_FILE): $(MM_SRC)
-	sbt "runMain matrixmultiplications.MatrixMultiplication $N $M $P $W"
+	sbt "runMain matrixmultiplications.MatrixMultiplication $M $N $P $W"
 
 verilog: $(VERILOG_FILE)
 

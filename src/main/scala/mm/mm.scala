@@ -4,29 +4,29 @@ import chisel3._
 import chisel3.util._
 
 /* A module for matrix mutliplication
-    Matrix1 one has dimension nxm.
-    Matrix2 has dimensions mxp.
+    Matrix1 one has dimension mxn.
+    Matrix2 has dimensions nxp.
     Wires have width w.
-    Output matrix has width: 2*w + log2Floor(m)
+    Output matrix has width: 2*w + log2Floor(n)
 */
-class MatrixMultiplication (n: Int, m: Int, p: Int, w: Int) extends Module {
+class MatrixMultiplication (m: Int, n: Int, p: Int, w: Int) extends Module {
     // Interface:
     val io = IO(new Bundle {
-        val mat1 = Input(Vec(n, Vec(m, UInt(w.W))))
-        val mat2 = Input(Vec(m, Vec(p, UInt(w.W))))
-        val out = Output(Vec(n, Vec(p, UInt((2*w + log2Floor(m)).W))))
+        val mat1 = Input(Vec(m, Vec(n, UInt(w.W))))
+        val mat2 = Input(Vec(n, Vec(p, UInt(w.W))))
+        val out = Output(Vec(m, Vec(p, UInt((2*w + log2Floor(n)).W))))
     })
 
     // Transpose mat2 to simplify access to column vectors in the first dimension of the matrix:
-    var transposed_mat2 = Wire(Vec(p, Vec(m, UInt(w.W))))
-    for (row <- 0 until m) {
+    var transposed_mat2 = Wire(Vec(p, Vec(n, UInt(w.W))))
+    for (row <- 0 until n) {
         for (col <- 0 until p) {
             transposed_mat2(col)(row) := io.mat2(row)(col)
         }
     }
 
     // Compute the dotproduct of the corresponding row and column vectors:
-    for (row <- 0 until n){
+    for (row <- 0 until m){
         for (col <- 0 until p) {
             io.out(row)(col) := dotproduct(io.mat1(row), transposed_mat2(col))
         }
@@ -45,17 +45,17 @@ class MatrixMultiplication (n: Int, m: Int, p: Int, w: Int) extends Module {
 */
 object MatrixMultiplication extends App {
     // Get the args:
-    val n = args(0).toInt
-    val m = args(1).toInt
+    val m = args(0).toInt
+    val n = args(1).toInt
     val p = args(2).toInt
     val w = args(3).toInt
 
     // Generate verilog:
     val log = s"""Generating the MatrixMultiplication Verilog with the following parameters:
-                | * n=$n
                 | * m=$m
+                | * n=$n
                 | * p=$p
                 | * w=$w""".stripMargin
     println(log)
-    chisel3.Driver.execute(Array("--target-dir", "generated"), () => new MatrixMultiplication(n, m, p, w))
+    chisel3.Driver.execute(Array("--target-dir", "generated"), () => new MatrixMultiplication(m, n, p, w))
 }
