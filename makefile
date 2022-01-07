@@ -6,27 +6,21 @@ MM_TEST=src/test/scala/mm/mm_tests.scala
 OUTDIR=generated
 VCD_FILE=$(OUTDIR)/mmTest.MMTests*/MatrixMultiplication.vcd
 VERILOG_FILE=$(OUTDIR)/MatrixMultiplication.v
-WAVES_DIR=waves
-WAVES_FILE=$(WAVES_DIR)/matrix_mul.gtkw
 
-# Main rules for files
-all: view
+all: tests
 
+# Rule for generating the verilog file
 $(VERILOG_FILE): $(MM_SRC)
 	sbt "runMain matrixmultiplications.MatrixMultiplication"
 
+verilog: $(VERILOG_FILE)
+
+# Rule for running all the tests
 $(VCD_FILE): $(MM_SRC) $(MM_TEST)
 	sbt "testOnly matrixmultiplications.MatrixMultiplicationTests"
 
-# Useful rules for development
-verilog: $(VERILOG_FILE)
-
 tests: $(VCD_FILE)
 
-view: $(VCD_FILE)
-	cp $(VCD_FILE) $(WAVES_DIR)
-	gtkwave $(WAVES_FILE)
-
+# Rule to clean the workspace
 clean: 
 	@rm -rf generated
-	@rm -rf $(WAVES_DIR)/*.vcd
