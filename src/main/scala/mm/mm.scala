@@ -1,14 +1,31 @@
+/*========================================================================
+   Copyright 2022 Julián Morúa Vindas
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+         http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+=========================================================================*/
+
 package matrixmultiplications
 
 import chisel3._
 import chisel3.util._
 
-/* A module for matrix mutliplication
-    Matrix1 one has dimension mxn.
-    Matrix2 has dimensions nxp.
-    Wires have width w.
-    Output matrix has width: 2*w + log2Floor(n)
-*/
+/* 
+ * A module for matrix mutliplication:
+ *      Matrix1 one has dimensions mxn.
+ *      Matrix2 has dimensions nxp.
+ *      Wires have width w.
+ *      Output matrix has dimensions mxp and width (2*w + log2Floor(n))
+ */
 class MatrixMultiplication (m: Int, n: Int, p: Int, w: Int) extends Module {
     // Interface:
     val io = IO(new Bundle {
@@ -40,9 +57,10 @@ class MatrixMultiplication (m: Int, n: Int, p: Int, w: Int) extends Module {
     }
 }
 
-/**
+/*
  * Main program to generate the Verilog code.
-*/
+ * The matrix dimensions and bit widths are passed as CLI arguments.
+ */
 object MatrixMultiplication extends App {
     // Get the args:
     val m = args(0).toInt

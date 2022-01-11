@@ -1,3 +1,19 @@
+/*========================================================================
+   Copyright 2022 Julián Morúa Vindas
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+         http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+=========================================================================*/
+
 package matrixmultiplications 
 
 import breeze.linalg._
@@ -11,7 +27,7 @@ import scala.util._
 
 /*
  * PeekPokeTester for Matrix Multiplication of Integers.
- * It takes as inputs two matrices that are well defined for matrix multiplication.
+ * It takes as inputs two matrices that are well defined for the matrix multiplication: matA * matB.
  * Uses breeze's linear algebra library as a golden model for validation.
  */
 class MMTester (dut: MatrixMultiplication, matA: DenseMatrix[BigInt], matB: DenseMatrix[BigInt], debug: Boolean=false) extends PeekPokeTester (dut) {
@@ -53,7 +69,7 @@ class MMTester (dut: MatrixMultiplication, matA: DenseMatrix[BigInt], matB: Dens
 }
 
 /*
- * Scalatest wrapper for Matrix Multiplication Tests. This also generates the VCD file to visualize waveforms in GTKWave.
+ * Scalatest wrapper for Matrix Multiplication Tests. This also generates the VCD files to visualize waveforms in GTKWave.
  */
 class MatrixMultiplicationTests extends FlatSpec with Matchers {
 
