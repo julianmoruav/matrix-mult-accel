@@ -24,13 +24,22 @@ before_script:
     - apt-get install sbt -yqq
     # Log the sbt version
     - sbt sbtVersion
+    # Install make
+    - apt-get install make -yqq
 
 unittests:
     script:
         # Execute tests:
-        - sbt "testOnly matrixmultiplications.MatrixMultiplicationTests"
+        - make tests
+    artifacts:
+        paths:
+            - generated
+    
 
 verilog:
     script:
         # Use the generator:
         - make verilog M=4 N=3 P=5 W=8
+    artifacts:
+        paths:
+            - generated/MatrixMultiplication.v
