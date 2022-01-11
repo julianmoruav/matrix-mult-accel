@@ -19,12 +19,13 @@ package matrixmultiplications
 import chisel3._
 import chisel3.util._
 
-/* A module for matrix mutliplication
-    Matrix1 one has dimension mxn.
-    Matrix2 has dimensions nxp.
-    Wires have width w.
-    Output matrix has width: 2*w + log2Floor(n)
-*/
+/* 
+ * A module for matrix mutliplication:
+ *      Matrix1 one has dimensions mxn.
+ *      Matrix2 has dimensions nxp.
+ *      Wires have width w.
+ *      Output matrix has dimensions mxp and width (2*w + log2Floor(n))
+ */
 class MatrixMultiplication (m: Int, n: Int, p: Int, w: Int) extends Module {
     // Interface:
     val io = IO(new Bundle {
@@ -56,9 +57,10 @@ class MatrixMultiplication (m: Int, n: Int, p: Int, w: Int) extends Module {
     }
 }
 
-/**
+/*
  * Main program to generate the Verilog code.
-*/
+ * The matrix dimensions and bit widths are passed as CLI arguments.
+ */
 object MatrixMultiplication extends App {
     // Get the args:
     val m = args(0).toInt
