@@ -6,8 +6,9 @@ This project serves as a simple but complete example on how to use Chisel to dev
 * A simple CLI interface to use the Chisel generator in the creation of specific Verilog designs with user-defined parameters.
 * Automated testing with comparisons against a golden model.
 * Automatic VCD file generation for waveform visualization in viewers like GTKWave.
+* CI/CD pipelines in the git repository.
 
-In particular, this porject implements a hardware accelerator for matrix multiplication. The Chisel module is capable of computing the multiplication of two matrices with dimensions `MxN` and `NxP`, whose entries are unsigned integer values with `W` bits of width. All four parameters `M`, `N`, `P` and `W` are defined at compilation run time with the use of makefile.
+In particular, this porject implements a hardware accelerator for matrix multiplication. The Chisel module is capable of computing the multiplication of two matrices with dimensions `MxN` and `NxP`, whose entries are unsigned integer values with `W` bits of width. All four parameters `M`, `N`, `P` and `W` are defined at compilation time with the use of a makefile.
 
 ## Installation
 
@@ -69,7 +70,6 @@ To visualize a VCD file:
 
 * Parameterize the data types in the matrices so that it is possible to generate Verilog code that works with: unsigned integers, signed integers, floating point. 
 * Migrate to Chisel 3.5 and ChiselTest. Currently working with Chisel 3.2 and ChiselIOTesters.
-* Implement CI/CD in the repository.
 * Setup a Docker container to quickly get a Chisel development environment up and running.
 
 
@@ -107,7 +107,7 @@ When you are programming with Chisel you are actually programming in Scala, whic
         A powerful circuit generator is the result of a well defined circuit design in Chisel and well thought generation contraints from Scala.  
 
 
-This third idea goes hand in hand with the second. The key is to leverage Scala's functionality to conditionally create and connect your Chisel hardware constructs. A set of high-level parameters and contraints can be defined and interpreted in a Scala program whose logic controls the instantiation of Chisel hardware constructs. When done properly, a single Chisel module can describe a whole family of circuits with parameterized bit widths, data types, interfaces, operations, etc. The main Scala program can have a user define this parameters and constraints to generate a specific synthesizable Verilog design where all parameters have been evaluated correctly. 
+This third idea goes hand in hand with the second. The key is to leverage Scala's functionality to conditionally create and connect your Chisel hardware constructs. A set of high-level parameters and contraints can be defined and interpreted in a Scala program whose logic controls the instantiation of Chisel hardware constructs. When done properly, a single Chisel module can describe a whole family of circuits with parameterized bit widths, data types, interfaces, operations, etc. The main Scala program can have a user define these parameters and constraints to generate a specific synthesizable Verilog design where all parameters have been evaluated correctly. 
 
 # References and Further Reading
 
