@@ -28,6 +28,8 @@ before_script:
     - apt-get install make -yqq
 
 unittests:
+    rules:
+        - if: $CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "main"
     script:
         # Execute tests:
         - make tests
@@ -37,6 +39,8 @@ unittests:
     
 
 verilog:
+    rules:
+        - if: $CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "main"
     script:
         # Use the generator:
         - make verilog M=4 N=3 P=5 W=8
