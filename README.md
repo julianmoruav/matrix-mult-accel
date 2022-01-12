@@ -1,100 +1,121 @@
-Chisel Project Template
-=======================
+# Matrix Multiplication Hardware Accelerator, a generator in Chisel
 
-You've done the [Chisel Bootcamp](https://github.com/freechipsproject/chisel-bootcamp), and now you
-are ready to start your own Chisel project.  The following procedure should get you started
-with a clean running [Chisel3](https://www.chisel-lang.org/) project.
+This project serves as a simple but complete example on how to use Chisel to develop circuit generators. In particular, this example features:
 
-## Make your own Chisel3 project
+* Automatic Verilog code generation from the Chisel description.
+* A simple CLI interface to use the Chisel generator in the creation of specific Verilog designs with user-defined parameters.
+* Automated testing with comparisons against a golden model.
+* Automatic VCD file generation for waveform visualization in viewers like GTKWave.
+* CI/CD pipelines in the git repository.
 
-### Dependencies
+In particular, this porject implements a hardware accelerator for matrix multiplication. The Chisel module is capable of computing the multiplication of two matrices with dimensions `MxN` and `NxP`, whose entries are unsigned integer values with `W` bits of width. All four parameters `M`, `N`, `P` and `W` are defined at compilation time with the use of a makefile.
 
-#### JDK 8 or newer
+## Installation
 
-We recommend LTS releases Java 8 and Java 11. You can install the JDK as recommended by your operating system, or use the prebuilt binaries from [AdoptOpenJDK](https://adoptopenjdk.net/).
+This project was developed in Linux Ubuntu 18.04. The following instructions apply to said system.
 
-#### SBT or mill
+1. Scala is a very similar to Java, in fact it uses the JVM form the JDK. To develop in Scala install the Java Virtual Machine:
 
-SBT is the most common built tool in the Scala community. You can download it [here](https://www.scala-sbt.org/download.html).  
-mill is another Scala/Java build tool without obscure DSL like SBT. You can download it [here](https://github.com/com-lihaoyi/mill/releases)
+        sudo apt install default-jdk
 
-### How to get started
+2. Install the [Scala Build Tool](https://www.scala-sbt.org/). This tool handles all the dependencies and packages required for a Scala project.
 
-#### Create a repository from the template
+        echo "deb https://repo.scala-sbt.org/scalasbt/debian all main" | sudo tee /etc/apt/sources.list.d/sbt.list
+        echo "deb https://repo.scala-sbt.org/scalasbt/debian /" | sudo tee /etc/apt/sources.list.d/sbt_old.list
+        curl -sL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x2EE0EA64E40A89B84B2DF73499E82A75642AC823" | sudo apt-key add
+        sudo apt-get update
+        sudo apt-get install sbt
 
-This repository is a Github template. You can create your own repository from it by clicking the green `Use this template` in the top right.
-Please leave `Include all branches` **unchecked**; checking it will pollute the history of your new repository.
-For more information, see ["Creating a repository from a template"](https://docs.github.com/en/free-pro-team@latest/github/creating-cloning-and-archiving-repositories/creating-a-repository-from-a-template).
+3. Confirm the installation:
 
-#### Wait for the template cleanup workflow to complete
+        sbt --version
 
-After using the template to create your own blank project, please wait a minute or two for the `Template cleanup` workflow to run which will removes some template-specific stuff from the repository (like the LICENSE).
-Refresh the repository page in your browser until you see a 2nd commit by `actions-user` titled `Template cleanup`.
+4. To visualize the waveforms from the testbench simulations, a program like [GTKwave](http://gtkwave.sourceforge.net/) is needed:
+
+        sudo apt install gtkwave
+
+## Generate Verilog Code
+
+The Chisel generator takes four parameters to specify the dimensions `MxN` and `NxP` of the matrices, as well as the bit width `W` of the values in the matrices. The following command will generate the Verilog code for a circuit that multiplies two matrices of dimensions `4x3` and `3x5`, each of them containing `8-bit unsigned integers`.
+
+        make verilog M=4 N=3 P=5 W=8
+
+The generated Verilog file can be found in `generated/MatrixMultiplication.v`.
+
+## Run the Tests and Visualize Waveforms
+
+To test the generator, 14 different unittests have been implemented. The unittests compare the results from the simulation against a golden model. The golden model uses a the matrix multiplication algorithm implemented in [Breeze's linear algebra library for Scala](https://github.com/scalanlp/breeze). The 14 unittests cover the following cases:
+
+* Square matrices.
+* Non-square matrices.
+* Scalar product (`1x1` matrices).
+* Row vector and matrix product.
+* Matrix and column vector product.
+* Special matrices: null, identity.
+* Big matrices: `32x32`. Tested upto to this size because bigger matrices were taking too long to simulate.
+* Big numbers: 64-bit unsigned integers.
+* Corner case: matrices whose values will produce overflows. 
+
+To run the tests and generate the VCD files for waveforms:
+
+        make tests
+
+The results of the tests will be printed to the standard output. Each of the test cases will generate its own directory where the VCD and Verilog files will be stored. You can see them under `generated/matrixmultiplications.MatrixMultiplicationTests*/`
+
+To visualize a VCD file:
+
+        gtkwave $VCD_FILE
+
+## Future Work
+
+* Parameterize the data types in the matrices so that it is possible to generate Verilog code that works with: unsigned integers, signed integers, floating point. 
+* Migrate to Chisel 3.5 and ChiselTest. Currently working with Chisel 3.2 and ChiselIOTesters.
+* Setup a Docker container to quickly get a Chisel development environment up and running.
 
 
-#### Clone your repository
+# About Chisel
 
-Once you have created a repository from this template and the `Template cleanup` workflow has completed, you can click the green button to get a link for cloning your repository.
-Note that it is easiest to push to a repository if you set up SSH with Github, please see the [related documentation](https://docs.github.com/en/free-pro-team@latest/github/authenticating-to-github/connecting-to-github-with-ssh). SSH is required for pushing to a Github repository when using two-factor authentication.
+Chisel is an incredibly useful hardware construction language (HCL) designed to specify highly parameterized circuit generators. It leverages the Objected-Oriented and Functional programming paradigms from the Scala language to ease the design, implementation and simulation of digital circuits. Amongst Chisel most relevant benefits for hardware designers are:
 
-```sh
-git clone git@github.com:julianmoruav/matrix-multiplication.git
-cd matrix-multiplication
-```
+* Increased productivity through modern programming paradigms.
+* Easier to maintain designs that describe wider families of circuits. 
+* Circuit simulation without any additional tooling.
+* A huge collection of managed libraries with data structures and functions that are available to the Scala language.
+* Automatic generation of synthesizable Verilog code for FPGAs or ASICs.
+* Completely open source, developed and maintained by academia (UC Berkeley) and important companies in the hardware industry (CHIPS Alliance).
 
-#### Set project organization and name in build.sbt
+Chisel is implemented as a library for Scala that provides the programmer with useful classes, definitions and conventions that are used to describe a hardware graph in a Flexible Intermediate Representation of RTL (FIRRTL). The FIRRTL contains the essential description of the connections and behaviors of the elements in the circuits. It can then be analyzed and transformed by interpreters to generate Verilog code, run simulations, perform power/area/timing estimations, and much more... The possibilities are open for developers to continue creating interpreters that can consume the FIRRTL and generate useful information from it.
 
-The cleanup workflow will have attempted to provide sensible defaults for `ThisBuild / organization` and `name` in the `build.sbt`.
-Feel free to use your text editor of choice to change them as you see fit.
+## Chisel's Philosophy
 
-#### Clean up the README.md file
+Chisel is a relatively new tool that brings a different perspective to hardware design. It can take some time to feel comfortable with it, so I'll just provide a few ideas that can help you grasp Chisel's philosophy while you study it.
 
-Again, use you editor of choice to make the README specific to your project.
+1. First Idea:
 
-#### Add a LICENSE file
+        Chisel is not here to replace Verilog; it is here to augment it. 
 
-It is important to have a LICENSE for open source (or closed source) code.
-This template repository has the Unlicense in order to allow users to add any license they want to derivative code.
-The Unlicense is stripped when creating a repository from this template so that users do not accidentally unlicense their own work.
+The fact is that Verilog is the *de facto* tool being used for hardware description in the industry. It is a very well established language, with a huge community, hundreds of tools that build upon it, and many more companies that rely on it. Instead of replacing Verilog, Chisel provides a simpler and more productive way of generating Verilog code that can then be integrated to any existing Verilog workflow. A good analogy to the relationship between Chisel and Verilog is the relationship between C code and assembly code. A C compiler will take higher-level C code and generate low-level assembled x86 code; just like this, Chisel provides a higher-level way of describing circuits in Verilog.
 
-For more information about a license, check out the [Github Docs](https://docs.github.com/en/free-pro-team@latest/github/building-a-strong-community/adding-a-license-to-a-repository).
+2. Second Idea:
 
-#### Commit your changes
-```sh
-git commit -m 'Starting matrix-multiplication'
-git push origin main
-```
+        Chisel and Scala are a team.
 
-### Did it work?
+When you are programming with Chisel you are actually programming in Scala, which means that everything that works with Scala will probably work with Chisel. Since Chisel is a library/package for Scala, in reality all of the Chisel constructs are Scala objects underneath, Scala objects that happen to represent hardware ideas understood by the Chisel compiler. Feel free to use the Chisel constructs as you might need: pass them as arguments, return them from functions, template their types, conditionally create instances of them, arrange them in Scala data structures, parameterize anything you want... Also, take advantage of Scala to implement golden models that can be used for unittesting.
 
-You should now have a working Chisel3 project.
+3. Third Idea:
 
-You can run the included test with:
-```sh
-sbt test
-```
+        A powerful circuit generator is the result of a well defined circuit design in Chisel and well thought generation contraints from Scala.  
 
-You should see a whole bunch of output that ends with something like the following lines
-```
-[info] Tests: succeeded 1, failed 0, canceled 0, ignored 0, pending 0
-[info] All tests passed.
-[success] Total time: 5 s, completed Dec 16, 2020 12:18:44 PM
-```
-If you see the above then...
 
-### It worked!
+This third idea goes hand in hand with the second. The key is to leverage Scala's functionality to conditionally create and connect your Chisel hardware constructs. A set of high-level parameters and contraints can be defined and interpreted in a Scala program whose logic controls the instantiation of Chisel hardware constructs. When done properly, a single Chisel module can describe a whole family of circuits with parameterized bit widths, data types, interfaces, operations, etc. The main Scala program can have a user define these parameters and constraints to generate a specific synthesizable Verilog design where all parameters have been evaluated correctly. 
 
-You are ready to go. We have a few recommended practices and things to do.
+# References and Further Reading
 
-* Use packages and following conventions for [structure](https://www.scala-sbt.org/1.x/docs/Directories.html) and [naming](http://docs.scala-lang.org/style/naming-conventions.html)
-* Package names should be clearly reflected in the testing hierarchy
-* Build tests for all your work
-* Read more about testing in SBT in the [SBT docs](https://www.scala-sbt.org/1.x/docs/Testing.html)
-* This template includes a [test dependency](https://www.scala-sbt.org/1.x/docs/Library-Dependencies.html#Per-configuration+dependencies) on [chiseltest](https://github.com/ucb-bar/chisel-testers2), this is a reasonable starting point for most tests
-  * You can remove this dependency in the build.sbt file if you want to
-* Change the name of your project in the build.sbt file
-* Change your README.md
-
-## Problems? Questions?
-
-Check out the [Chisel Users Community](https://www.chisel-lang.org/community.html) page for links to get in contact!
+* [Chisel Home Page](https://www.chisel-lang.org/)
+* [Chisel Documentation](https://www.chisel-lang.org/chisel3/docs/introduction.html)
+* [Chisel Project Template](https://github.com/freechipsproject/chisel-template)
+* [Chisel Book](https://github.com/schoeberl/chisel-book)
+* [Benefits of Chisel over Classic HDLs](https://stackoverflow.com/questions/53007782/what-benefits-does-chisel-offer-over-classic-hardware-description-languages)
+* [Chisel YouTube Channel](https://www.youtube.com/c/Chisel-lang)
+* [CHIPS Alliance Home Page](https://chipsalliance.org/)
+* [Google's Experience Bulding Coral's Edge TPU in Chisel](https://www.youtube.com/watch?v=x85342Cny8c)
