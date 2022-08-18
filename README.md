@@ -66,11 +66,43 @@ To visualize a VCD file:
 
         gtkwave $VCD_FILE
 
+
+## Docker Container Setup
+
+This work includes a DockerFile that allows you to build a Docker image with the development environment required to work with Chisel and run the provided tests quickly and easily. Although the Docker installation package is available in the official Ubuntu 18.04 repository, it may not always be the latest version. To ensure you get the latest version, you can install Docker from the official Docker repository. Follow these [instructions](https://www.digitalocean.com/community/tutorials/how-to-install-and-use-docker-on-ubuntu-18-04) for that purpose (only step 1 is required for Ubuntu 18.04 systems).
+
+Before building the image with the Chisel environment, it is important to note that the container to be executed includes support for establishing a connection through the SSH protocol. However, the user is required to copy the public key file (id_rsa.pub) inside this directory. This file is obtained through the ssh-keygen utility, which is part of the OpenSSH package, and can be installed with the following command:
+
+        sudo apt-get install openssh-client
+
+By default, the generated keys are located in the `~/.ssh` directory. If you need more information you can review the following blog about [how to set up the SSH Keys](https://goteleport.com/blog/how-to-set-up-ssh-keys/).
+
+To build the Docker image, run the following command inside this directory. This will create an image called chisel-image:
+
+       sudo docker build -t chisel-image .
+
+To verify the images created with Docker:
+
+       docker images
+
+The following command starts the docker image just created. It also maps the docker port 22 to host port 2022:
+
+       sudo docker run -d -p 2022:22 chisel-image
+
+The Docker container is now running on host port 2022. To verify, you can use the docker ps command as follows:
+
+       docker ps
+
+Now, you can initiate an SSH connection into the running container. To SSH into your Docker container, execute the traditional SSH command (the "chisel" user was created during the Docker build process):
+
+       ssh chisel@localhost -p 2022
+
+The above command connects to docker's default IP address "localhost", but it can be different if you explicitly specify the container's IP address. Inside the container, you can verify that the matrix-multiplication directory is found, and you can run the tests previously indicated in this README file.
+
 ## Future Work
 
 * Parameterize the data types in the matrices so that it is possible to generate Verilog code that works with: unsigned integers, signed integers, floating point. 
 * Migrate to Chisel 3.5 and ChiselTest. Currently working with Chisel 3.2 and ChiselIOTesters.
-* Setup a Docker container to quickly get a Chisel development environment up and running.
 
 
 # About Chisel
